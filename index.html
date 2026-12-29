@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>殺陣モーション解析＆お手本JSON抽出ツール</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <div>
+      <h1>殺陣モーション解析＆お手本JSON抽出ツール</h1>
+      <p>動画とカメラの映像はブラウザの中だけで解析し、どこにも送りません</p>
+    </div>
+    <div id="status" class="badge">AI待機中</div>
+  </header>
+
+  <div id="toast" hidden></div>
+
+  <main>
+    <section class="left">
+      <div class="panel">
+        <div class="bar">
+          <label class="btn crimson">動画を選ぶ<input id="fileInput" type="file" accept="video/*" hidden></label>
+          <button id="cameraBtn" class="btn">カメラを使う</button>
+          <button id="demoBtn" class="btn">デモ</button>
+          <label class="btn">お手本JSONを開く<input id="jsonInput" type="file" accept=".json,application/json" hidden></label>
+          <span id="sourceName" class="name">未読み込み</span>
+        </div>
+
+        <div id="stage">
+          <video id="video" playsinline muted></video>
+          <canvas id="overlay"></canvas>
+          <div id="empty">
+            <strong>動画をここにドラッグ＆ドロップ</strong>
+            <span>全身が映っている動画ほど正確に読み取れます</span>
+          </div>
+          <div id="rec" hidden>● 記録中</div>
+        </div>
+
+        <div class="bar">
+          <input id="seek" type="range" min="0" max="1" step="0.001" value="0" aria-label="再生位置">
+          <span id="time" class="mono">0.00 / 0.00 秒</span>
+        </div>
+        <div class="bar">
+          <button id="backBtn" class="btn">◀ 1コマ</button>
+          <button id="playBtn" class="btn cyan">▶ 再生</button>
+          <button id="fwdBtn" class="btn">1コマ ▶</button>
+          <select id="speed" aria-label="再生速度">
+            <option value="0.25">0.25倍</option>
+            <option value="0.5">0.5倍</option>
+            <option value="1" selected>1倍</option>
+          </select>
+          <span class="spacer"></span>
+          <button id="recordBtn" class="btn crimson">記録開始</button>
+          <button id="scanBtn" class="btn gold">全編を解析</button>
+          <button id="clearBtn" class="btn">記録を消す</button>
+        </div>
+        <div class="bar options">
+          <label>人数
+            <select id="numPeople"><option value="1">1人</option><option value="2">2人</option></select>
+          </label>
+          <label>表示する人
+            <select id="person"><option value="0">1人目</option><option value="1">2人目</option></select>
+          </label>
+          <label><input id="showAngles" type="checkbox" checked> 角度の数字</label>
+          <label><input id="showTrails" type="checkbox" checked> 手首の軌跡</label>
+          <button id="markerBtn" class="btn">切っ先の色を指定</button>
+          <span id="swatch" hidden></span>
+          <button id="markerOffBtn" class="btn" hidden>色の追跡をやめる</button>
+        </div>
+        <progress id="progress" max="1" value="0" hidden></progress>
+      </div>
+
+      <div class="panel">
+        <h2>立体表示 <small>ドラッグで向きを変えられます</small></h2>
+        <canvas id="view3d" width="900" height="460"></canvas>
+      </div>
+    </section>
+
+    <aside>
+      <div class="panel">
+        <h2>関節の角度</h2>
+        <dl class="meters">
+          <div><dt>右肘</dt><dd data-angle="rightElbow">--</dd></div>
+          <div><dt>左肘</dt><dd data-angle="leftElbow">--</dd></div>
+          <div><dt>右肩</dt><dd data-angle="rightShoulder">--</dd></div>
+          <div><dt>左肩</dt><dd data-angle="leftShoulder">--</dd></div>
+          <div><dt>右膝</dt><dd data-angle="rightKnee">--</dd></div>
+          <div><dt>左膝</dt><dd data-angle="leftKnee">--</dd></div>
+          <div><dt>腰の傾き</dt><dd data-angle="hipTilt">--</dd></div>
+          <div><dt>腰の位置（下ほど大）</dt><dd data-angle="hipHeightY">--</dd></div>
+          <div><dt>右手首の速さ</dt><dd id="speedR">--</dd></div>
+          <div><dt>左手首の速さ</dt><dd id="speedL">--</dd></div>
+        </dl>
+        <p class="note">角度は映像の平面上で測った値です。速さは腰を基準にした推定値です。</p>
+      </div>
+
+      <div class="panel">
+        <h2>書き出し <small><span id="frameCount">0</span> コマ記録</small></h2>
+        <label class="field">型の名前<input id="kataName" type="text" value="真っ向斬り"></label>
+        <div class="two">
+          <label class="field">コマ数（1秒あたり）<input id="fps" type="number" min="5" max="60" value="30"></label>
+          <label class="field">JSONの形式
+            <select id="format">
+              <option value="full">全33点</option>
+              <option value="lite">主要13点（軽量）</option>
+            </select>
+          </label>
+        </div>
+        <label class="field">メモ（流派・撮影の向きなど）<textarea id="memo" rows="2"></textarea></label>
+        <button id="jsonBtn" class="btn gold wide">お手本JSONをダウンロード</button>
+        <button id="copyBtn" class="btn wide">お手本JSONをコピー</button>
+        <button id="csvBtn" class="btn wide">CSV（座標と角度）をダウンロード</button>
+        <button id="bvhBtn" class="btn wide">BVH（Blender用）をダウンロード</button>
+        <p class="note">BVHは関節の位置から回転を割り出すため、手首のひねりと奥行き方向の移動は再現できません。</p>
+      </div>
+    </aside>
+  </main>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+:root {
+  --bg: #0b0d12;
+  --panel: #12161f;
+  --line: rgba(255, 255, 255, .1);
+  --text: #f3f4f6;
+  --sub: #9ca3af;
+  --crimson: #c93838;
+  --gold: #d4af37;
+  --cyan: #22d3ee;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.6 system-ui, "Yu Gothic UI", "Hiragino Sans", sans-serif; }
+[hidden] { display: none !important; }
+header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 12px 20px; border-bottom: 1px solid var(--line); }
+h1 { margin: 0; font-size: 17px; font-family: "Yu Mincho", "Hiragino Mincho ProN", serif; letter-spacing: .06em; }
+header p { margin: 0; color: var(--sub); font-size: 12px; }
+h2 { margin: 0 0 10px; font-size: 13px; color: var(--gold); }
+h2 small { color: var(--sub); font-weight: normal; margin-left: 8px; }
+.badge { border: 1px solid var(--line); border-radius: 99px; padding: 4px 12px; font-size: 12px; color: var(--sub); }
+#toast { margin: 12px 20px 0; padding: 8px 14px; border: 1px solid var(--cyan); border-radius: 8px; background: rgba(34, 211, 238, .1); }
+#toast.error { border-color: var(--crimson); background: rgba(201, 56, 56, .18); }
+
+main { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; padding: 16px 20px; max-width: 1440px; margin: 0 auto; }
+@media (max-width: 960px) { main { grid-template-columns: minmax(0, 1fr); padding: 12px; } }
+.left, aside { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 6px 0; }
+.spacer { flex: 1; }
+.name { color: var(--gold); font-size: 12px; overflow-wrap: anywhere; }
+
+.btn { font: inherit; font-size: 12px; font-weight: 600; color: var(--text); background: rgba(255, 255, 255, .05); border: 1px solid var(--line); border-radius: 10px; padding: 7px 12px; cursor: pointer; }
+.btn:hover { background: rgba(255, 255, 255, .12); }
+.btn:disabled { opacity: .4; cursor: default; }
+.btn.crimson { background: var(--crimson); border-color: var(--crimson); }
+.btn.cyan { color: var(--cyan); border-color: var(--cyan); }
+.btn.gold { color: var(--gold); border-color: var(--gold); }
+.btn.active { outline: 2px solid var(--cyan); }
+.btn.wide { width: 100%; margin-top: 8px; }
+select, input[type=text], input[type=number], textarea { font: inherit; font-size: 12px; color: var(--text); background: #07090d; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
+input[type=range] { flex: 1; min-width: 160px; accent-color: var(--gold); }
+.mono { font-family: Consolas, monospace; font-size: 12px; color: var(--sub); }
+.options { color: var(--sub); font-size: 12px; }
+#swatch { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #fff; }
+progress { width: 100%; accent-color: var(--gold); }
+
+#stage { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #07090d; border: 1px dashed var(--line); border-radius: 10px; overflow: hidden; }
+#stage.drop { border-color: var(--cyan); }
+#stage.picking { cursor: crosshair; }
+#video, #overlay { position: absolute; inset: 0; width: 100%; height: 100%; }
+#video { object-fit: contain; }
+#video.mirror { transform: scaleX(-1); }
+#empty { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 6px; align-items: center; justify-content: center; text-align: center; padding: 12px; pointer-events: none; }
+#empty span { color: var(--sub); font-size: 12px; }
+#rec { position: absolute; top: 10px; left: 10px; background: var(--crimson); border-radius: 99px; padding: 2px 12px; font-size: 12px; font-weight: 700; }
+#view3d { display: block; width: 100%; height: auto; background: #07090d; border-radius: 10px; cursor: grab; touch-action: none; }
+
+.meters { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0; }
+.meters div { background: rgba(0, 0, 0, .4); border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; }
+.meters dt { font-size: 11px; color: var(--sub); }
+.meters dd { margin: 0; font: 700 17px Consolas, monospace; }
+.note { color: var(--sub); font-size: 11px; margin: 8px 0 0; }
+.field { display: flex; flex-direction: column; gap: 3px; font-size: 11px; color: var(--sub); margin-bottom: 8px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.two > * { min-width: 0; }
+.two input, .two select { width: 100%; }
